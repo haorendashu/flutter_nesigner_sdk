@@ -101,9 +101,9 @@ packages:
     dependency: transitive
     description:
       path: cryptography_flutter
-      ref: "fix/compatibility-agp-8x"
-      resolved-ref: "666e4c20a87097f0fc69596dab366c53eea8899d"
-      url: "https://github.com/mvarendorff/cryptography"
+      ref: remove_registrar
+      resolved-ref: "0b7c8d6fc6f9ae7b5bcff933a1fb8ae04e9a758f"
+      url: "https://github.com/haorendashu/cryptography"
     source: git
     version: "2.3.2"
   cupertino_icons:
@@ -336,10 +336,10 @@ packages:
     dependency: "direct overridden"
     description:
       name: pointycastle
-      sha256: "92aa3841d083cc4b0f4709b5c74fd6409a3e6ba833ffc7dc6a8fee096366acf5"
+      sha256: "4be0097fcf3fd3e8449e53730c631200ebc7b88016acecab2b0da2f0149222fe"
       url: "https://pub.dev"
     source: hosted
-    version: "4.0.0"
+    version: "3.9.1"
   qr:
     dependency: transitive
     description:
