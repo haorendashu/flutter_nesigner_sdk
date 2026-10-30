@@ -7,6 +7,22 @@
 // import 'package:flutter_nesigner_sdk/src/usb/usb_isolate_transport_worker.dart';
 
 // class UsbIsolateTransport extends Transport {
+//   final int vid;
+//   final int pid;
+//   final int configNum;
+//   final int interfaceNum;
+//   final int outEndPoint;
+//   final int inEndPoint;
+
+//   UsbIsolateTransport({
+//     this.vid = UsbTransport.VID,
+//     this.pid = UsbTransport.PID,
+//     this.configNum = UsbTransport.CONFIG_NUM,
+//     this.interfaceNum = UsbTransport.INTERFACE_NUM,
+//     this.outEndPoint = UsbTransport.OUT_ENDPOINT,
+//     this.inEndPoint = UsbTransport.IN_ENDPOINT,
+//   });
+
 //   Isolate? isolate;
 
 //   ReceivePort? receivePort;
@@ -77,13 +93,12 @@
 //       UsbIsolateTransportWorkerConfig(
 //         rootIsolateToken: rootIsolateToken,
 //         sendPort: receivePort!.sendPort,
-//         vid: UsbTransport.VID,
-//         pid: UsbTransport.PID,
-//         configNum: UsbTransport.CONFIG_NUM,
-//         interfaceNum: UsbTransport.INTERFACE_NUM,
-//         outEndPoint: UsbTransport.OUT_ENDPOINT,
-//         inEndPoint: UsbTransport.IN_ENDPOINT,
-//         macosArchIsArm: UsbTransport.macosArchIsArm,
+//         vid: vid,
+//         pid: pid,
+//         configNum: configNum,
+//         interfaceNum: interfaceNum,
+//         outEndPoint: outEndPoint,
+//         inEndPoint: inEndPoint,
 //       ),
 //     );
 

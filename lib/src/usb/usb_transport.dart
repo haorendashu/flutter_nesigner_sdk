@@ -8,19 +8,28 @@
 
 // import '../../flutter_nesigner_sdk.dart';
 
-// // class UsbTransport extends BufferTransport {
-// class UsbTransport {
-//   static const int VID = 0x2323;
+// class UsbTransport extends BufferTransport {
+class UsbTransport {
+  // ESP32-S3 and ESP32-P4 (TinyUSB custom VID/PID)
+  static const int VID = 0x2323;
+  static const int PID = 0x3434;
 
-//   static const int PID = 0x3434;
+  // ESP32-C3, ESP32-C5, ESP32-C6 (Native USB Serial/JTAG)
+  static const int ESP_JTAG_VID = 0x303a;
+  static const int ESP_JTAG_PID = 0x1001;
 
-//   static const int CONFIG_NUM = 1;
+  static const int CONFIG_NUM = 1;
 
-//   static const int INTERFACE_NUM = 1;
+  static const int INTERFACE_NUM = 1;
 
-//   static const int OUT_ENDPOINT = 2;
+  static const int OUT_ENDPOINT = 2;
 
-//   static const int IN_ENDPOINT = 130;
+  static const int IN_ENDPOINT = 130;
+
+  static bool isSupportedDevice(int vid, int pid) {
+    return (vid == VID && pid == PID) ||
+        (vid == ESP_JTAG_VID && pid == ESP_JTAG_PID);
+  }
 
 //   static String? _libPath;
 
@@ -106,7 +115,7 @@
 //         print(
 //             '$idVendor:$idProduct vid:${desc.idVendor} pid:${desc.idProduct}');
 
-//         if (desc.idVendor == VID && desc.idProduct == PID) {
+//         if (isSupportedDevice(desc.idVendor, desc.idProduct)) {
 //           calloc.free(deviceListPtr);
 //           calloc.free(descPtr);
 //           return true;
@@ -265,4 +274,4 @@
 
 //     return uint8List;
 //   }
-// }
+}

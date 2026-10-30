@@ -19,7 +19,7 @@ class AndroidSerialPort extends SerialPort {
     List<SerialPort> nesignerPorts = [];
     var devices = await UsbSerial.listDevices();
     for (var device in devices) {
-      if (device.pid == 0x3434 && device.vid == 0x2323) {
+      if (BaseSerialPort.isNesignerPort(device.vid, device.pid)) {
         SerialPort nesignerPort = AndroidSerialPort(device);
         nesignerPorts.add(nesignerPort);
       }

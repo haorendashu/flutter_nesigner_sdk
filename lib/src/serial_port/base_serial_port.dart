@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'serial_port.dart';
+import '../usb/usb_transport.dart';
 import 'package:libserialport/libserialport.dart' as ls;
 
 class BaseSerialPort extends SerialPort {
@@ -16,12 +17,42 @@ class BaseSerialPort extends SerialPort {
     var ports = ls.SerialPort.availablePorts;
     for (var port in ports) {
       BaseSerialPort nesignerPort = BaseSerialPort(port);
-      if (nesignerPort.productId == 0x3434 && nesignerPort.vendorId == 0x2323) {
+      if (isNesignerPort(nesignerPort.vendorId, nesignerPort.productId)) {
         nesignerPorts.add(nesignerPort);
       }
     }
 
     return nesignerPorts;
+  }
+
+  /// Automatically filters available serial ports to find those matching nesigner devices:
+  /// - ESP32-S3 / ESP32-P4 (VID: 0x2323, PID: 0x3434)
+  /// - ESP32-C3 / ESP32-C5 / ESP32-C6 (VID: 0x303a, PID: 0x1001)
+  static List<String> get nesignerPorts {
+    if (Platform.isIOS) {
+      return [];
+    }
+
+    List<String> ports = [];
+    for (var name in ls.SerialPort.availablePorts) {
+      try {
+        final sp = ls.SerialPort(name);
+        final vid = sp.vendorId;
+        final pid = sp.productId;
+        if (isNesignerPort(vid, pid)) {
+          ports.add(name);
+        }
+        sp.dispose();
+      } catch (_) {
+        // ignore ports that cannot be opened or queried
+      }
+    }
+    return ports;
+  }
+
+  static bool isNesignerPort(int? vid, int? pid) {
+    if (vid == null || pid == null) return false;
+    return UsbTransport.isSupportedDevice(vid, pid);
   }
 
   late ls.SerialPort sp;

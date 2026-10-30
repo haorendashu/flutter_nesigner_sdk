@@ -20,7 +20,8 @@ class IsolateSerialPort extends SerialPort {
     for (var port in ports) {
       try {
         IsolateSerialPort nesignerPort = IsolateSerialPort(port);
-        if (nesignerPort.productId == 0x3434 && nesignerPort.vendorId == 0x2323) {
+        if (BaseSerialPort.isNesignerPort(
+            nesignerPort.vendorId, nesignerPort.productId)) {
           nesignerPorts.add(nesignerPort);
         }
       } catch (e) {
