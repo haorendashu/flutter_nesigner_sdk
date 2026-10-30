@@ -1,0 +1,28 @@
+PODS:
+  - cryptography_flutter (0.2.0):
+    - Flutter
+  - Flutter (1.0.0)
+  - flutter_nesigner_sdk (0.0.1):
+    - Flutter
+
+DEPENDENCIES:
+  - cryptography_flutter (from `.symlinks/plugins/cryptography_flutter/ios`)
+  - Flutter (from `Flutter`)
+  - flutter_nesigner_sdk (from `.symlinks/plugins/flutter_nesigner_sdk/ios`)
+
+EXTERNAL SOURCES:
+  cryptography_flutter:
+    :path: ".symlinks/plugins/cryptography_flutter/ios"
+  Flutter:
+    :path: Flutter
+  flutter_nesigner_sdk:
+    :path: ".symlinks/plugins/flutter_nesigner_sdk/ios"
+
+SPEC CHECKSUMS:
+  cryptography_flutter: 70166b3780db39960caf51fd90fe308bec22d3f1
+  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
+  flutter_nesigner_sdk: dc71aa8bc67e6955b77a470bdd40938c460383b3
+
+PODFILE CHECKSUM: 3c63482e143d1b91d2d2560aee9fb04ecc74ac7e
+
+COCOAPODS: 1.16.2
