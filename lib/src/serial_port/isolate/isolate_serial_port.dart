@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
@@ -10,7 +9,6 @@ import 'package:flutter_nesigner_sdk/src/serial_port/isolate/isolate_serial_port
 import '../../../flutter_nesigner_sdk.dart';
 import 'package:libserialport/libserialport.dart' as ls;
 
-import 'isolate_serial_port_info.dart';
 import 'isolate_serial_port_worker.dart';
 
 class IsolateSerialPort extends SerialPort {

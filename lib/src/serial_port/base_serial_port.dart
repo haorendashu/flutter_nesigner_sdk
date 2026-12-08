@@ -65,12 +65,16 @@ class BaseSerialPort extends SerialPort {
   Future<bool> open() async {
     clearBuffer();
     var openResult = sp.open(mode: ls.SerialPortMode.readWrite);
-    sp.config = ls.SerialPortConfig()
-      ..baudRate = 115200
-      ..bits = 8
-      ..stopBits = 1
-      ..parity = ls.SerialPortParity.none
-      ..setFlowControl(ls.SerialPortFlowControl.none);
+    if (openResult) {
+      sp.config = ls.SerialPortConfig()
+        ..baudRate = 115200
+        ..bits = 8
+        ..stopBits = 1
+        ..parity = ls.SerialPortParity.none
+        ..setFlowControl(ls.SerialPortFlowControl.none)
+        ..rts = ls.SerialPortRts.off
+        ..dtr = ls.SerialPortDtr.off;
+    }
     return openResult;
   }
 
@@ -80,11 +84,43 @@ class BaseSerialPort extends SerialPort {
       try {
         _reader!.close();
       } catch (e) {}
+      _reader = null;
     }
-    sp.close();
+    if (sp.isOpen) {
+      try {
+        sp.config = ls.SerialPortConfig()
+          ..rts = ls.SerialPortRts.off
+          ..dtr = ls.SerialPortDtr.off;
+      } catch (_) {}
+      sp.close();
+    }
     clearBuffer();
     print("Base serial port close");
     return true;
+  }
+
+  /// Reset the ESP32 chip using RTS pulse while keeping DTR off.
+  /// This pulls EN low then high with GPIO9 high, cleanly rebooting into flash.
+  @override
+  Future<void> resetChip() async {
+    if (!sp.isOpen) return;
+    try {
+      print("Performing chip reset via RTS/DTR...");
+      // RTS on, DTR off -> EN low (reset)
+      sp.config = ls.SerialPortConfig()
+        ..dtr = ls.SerialPortDtr.off
+        ..rts = ls.SerialPortRts.on;
+      await Future.delayed(const Duration(milliseconds: 100));
+      // RTS off, DTR off -> EN high with GPIO9 high (boot from flash)
+      sp.config = ls.SerialPortConfig()
+        ..dtr = ls.SerialPortDtr.off
+        ..rts = ls.SerialPortRts.off;
+      await Future.delayed(const Duration(milliseconds: 300));
+      clearBuffer();
+      print("Chip reset complete.");
+    } catch (e) {
+      print("resetChip error: $e");
+    }
   }
 
   @override

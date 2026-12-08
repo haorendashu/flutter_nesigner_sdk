@@ -1,13 +1,17 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_nesigner_sdk/flutter_nesigner_sdk.dart';
 import 'package:usb_serial/usb_serial.dart';
 
+import '../utils/hex_util.dart';
+
 class AndroidSerialPort extends SerialPort {
   UsbDevice device;
 
   UsbPort? _usbPort;
+  StreamSubscription<Uint8List>? _subscription;
 
   AndroidSerialPort(this.device);
 
@@ -29,6 +33,7 @@ class AndroidSerialPort extends SerialPort {
 
   @override
   Future<bool> open() async {
+    clearBuffer();
     var port = await device.create();
     if (port != null) {
       var openResult = await port.open();
@@ -46,11 +51,22 @@ class AndroidSerialPort extends SerialPort {
 
   @override
   Future<bool> close() async {
+    if (_subscription != null) {
+      try {
+        await _subscription!.cancel();
+      } catch (_) {}
+      _subscription = null;
+    }
     if (_usbPort != null) {
-      await _usbPort!.close();
+      try {
+        await _usbPort!.close();
+      } catch (e) {
+        print("AndroidSerialPort close error: $e");
+      }
       _usbPort = null;
       print("Base serial port close");
     }
+    clearBuffer();
     return true;
   }
 
@@ -82,8 +98,16 @@ class AndroidSerialPort extends SerialPort {
   void receiveData(void Function(Uint8List event) onData,
       {Function? onError, void Function()? onDone, bool? cancelOnError}) {
     if (_usbPort != null && _usbPort!.inputStream != null) {
-      _usbPort!.inputStream!.listen(onData,
-          onError: onError, onDone: onDone, cancelOnError: cancelOnError);
+      _subscription?.cancel();
+      _subscription = _usbPort!.inputStream!.listen(
+        (chunk) {
+          print("AndroidSerialPort RX: ${chunk.length} bytes: ${HexUtil.bytesToHex(chunk)}");
+          onData(chunk);
+        },
+        onError: onError,
+        onDone: onDone,
+        cancelOnError: cancelOnError,
+      );
     }
   }
 
@@ -102,6 +126,7 @@ class AndroidSerialPort extends SerialPort {
       return 0;
     }
 
+    print("AndroidSerialPort TX: ${bytes.length} bytes");
     await _usbPort!.write(bytes);
     return bytes.length;
   }

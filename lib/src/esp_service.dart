@@ -180,6 +180,7 @@ class EspService {
   void stop() {
     if (_timer != null) {
       _timer!.cancel();
+      _timer = null;
     }
 
     if (transport.isOpen) {
@@ -190,13 +191,14 @@ class EspService {
   Future<void> _openAndCheck() async {
     await _doOpen();
 
+    _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 30), (timer) async {
       try {
         await _doOpen();
 
         if (transport.isOpen) {
           try {
-            // print("nesigenr begin ping");
+            // print("nesigner begin ping");
             var pingFuture = ping();
             await pingFuture.timeout(const Duration(seconds: 10));
             // print("nesigner ping complete");
@@ -307,12 +309,13 @@ class EspService {
       );
 
       // check crc
-      var crcData = Uint8List.view(data.buffer, 0, data.length - 2);
+      final crcData = data.sublist(0, data.length - 2);
       final calculatedCrc = CRCUtil.crc16Calculate(crcData);
       if (message.receivedCrc == calculatedCrc) {
+        print("Valid frame received: type=${message.type}, id=${HexUtil.bytesToHex(message.id)}, result=${message.result}");
         onMsg(message);
       } else {
-        print('CRC校验失败，丢弃消息');
+        print('CRC校验失败，丢弃消息: received=${message.receivedCrc}, calculated=$calculatedCrc');
       }
     } catch (e) {
       print('解析消息错误: $e');

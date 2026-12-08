@@ -46,6 +46,9 @@ abstract class SerialPort extends BufferTransport {
   /// Gets the MAC address of a Bluetooth serial adapter port.
   String? get macAddress;
 
+  /// Resets the connected microcontroller chip (e.g. ESP32) out of bootloader into application mode.
+  Future<void> resetChip() async {}
+
   @override
   Future<int> write(Uint8List bytes) async {
     const int maxChunkSize = 512; // 最大分片大小
@@ -72,8 +75,9 @@ abstract class SerialPort extends BufferTransport {
         final written = await directWrite(
             Uint8List.sublistView(chunk, chunkWritten, chunkSize));
         // print("written $written");
-        if (written < 0) {
-          return written;
+        if (written <= 0) {
+          throw StateError(
+              "SerialPort write failed: zero or negative bytes written ($written), port may be closed or disconnected.");
         }
 
         // 更新写入位置
